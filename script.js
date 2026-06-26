@@ -82,13 +82,13 @@ function getDefaultState() {
         id: createId("person"),
         name: "Alice",
         zone: "Europe/London",
-        slots: [{ id: createId("slot"), start: "09:00", end: "12:00" }],
+        slots: [{ id: createId("slot"), date: todayISO(), start: "09:00", end: "12:00" }],
       },
       {
         id: createId("person"),
         name: "Bo",
         zone: "Asia/Shanghai",
-        slots: [{ id: createId("slot"), start: "16:00", end: "20:00" }],
+        slots: [{ id: createId("slot"), date: todayISO(), start: "16:00", end: "20:00" }],
       },
     ],
   };
@@ -156,6 +156,7 @@ function formatInZone(timestamp, timeZone, includeDate = false) {
 function addSlot(container, slotData = {}) {
   const slot = slotTemplate.content.firstElementChild.cloneNode(true);
   slot.dataset.id = slotData.id || createId("slot");
+  slot.querySelector(".slot-date").value = slotData.date || meetingDateInput.value || todayISO();
   slot.querySelector(".slot-start").value = slotData.start || "09:00";
   slot.querySelector(".slot-end").value = slotData.end || "10:00";
   slot.querySelector(".remove-slot").addEventListener("click", () => {
@@ -177,7 +178,9 @@ function addPerson(person = {}) {
   card.dataset.id = person.id || createId("person");
   nameInput.value = person.name || "";
   fillTimeZones(zoneSelect, person.zone || "UTC");
-  const slotData = person.slots?.length ? person.slots : [{ start: "09:00", end: "10:00" }];
+  const slotData = person.slots?.length
+    ? person.slots
+    : [{ date: meetingDateInput.value || todayISO(), start: "09:00", end: "10:00" }];
   slotData.forEach((slot) => addSlot(slots, slot));
 
   card.querySelector(".add-slot").addEventListener("click", () => {
@@ -203,10 +206,11 @@ function collectPeople() {
     const slots = [...card.querySelectorAll(".slot-row")]
       .map((row) => ({
         id: row.dataset.id || createId("slot"),
+        date: row.querySelector(".slot-date").value || meetingDateInput.value || todayISO(),
         start: row.querySelector(".slot-start").value,
         end: row.querySelector(".slot-end").value,
       }))
-      .filter((slot) => slot.start && slot.end);
+      .filter((slot) => slot.date && slot.start && slot.end);
 
     return { id: card.dataset.id || createId("person"), name, zone, slots };
   });
@@ -234,7 +238,8 @@ function applyState(state) {
   applyingRemoteState = false;
 }
 
-function normalizeSlot(dateISO, slot, timeZone) {
+function normalizeSlot(slot, timeZone) {
+  const dateISO = slot.date || meetingDateInput.value || todayISO();
   const start = zonedDateTimeToUtc(dateISO, slot.start, timeZone);
   let end = zonedDateTimeToUtc(dateISO, slot.end, timeZone);
 
@@ -279,11 +284,11 @@ function mergeIntervals(intervals) {
     }, []);
 }
 
-function getCommonAvailability(people, dateISO, minimumMinutes) {
+function getCommonAvailability(people, minimumMinutes) {
   const normalized = people.map((person) => ({
     ...person,
     intervals: mergeIntervals(
-      person.slots.map((slot) => normalizeSlot(dateISO, slot, person.zone)),
+      person.slots.map((slot) => normalizeSlot(slot, person.zone)),
     ),
   }));
 
@@ -300,11 +305,10 @@ function getCommonAvailability(people, dateISO, minimumMinutes) {
 }
 
 function renderResults() {
-  const dateISO = meetingDateInput.value || todayISO();
   const displayZone = displayZoneSelect.value || "UTC";
   const minimumMinutes = Number(minimumDurationSelect.value);
   const people = collectPeople();
-  const { normalized, common } = getCommonAvailability(people, dateISO, minimumMinutes);
+  const { normalized, common } = getCommonAvailability(people, minimumMinutes);
 
   coverageCount.textContent = `${people.length} 人`;
   commonSlots.innerHTML = "";

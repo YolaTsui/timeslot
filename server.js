@@ -38,13 +38,13 @@ function defaultState() {
         id: createId("person"),
         name: "Alice",
         zone: "Europe/London",
-        slots: [{ id: createId("slot"), start: "09:00", end: "12:00" }],
+        slots: [{ id: createId("slot"), date: todayISO(), start: "09:00", end: "12:00" }],
       },
       {
         id: createId("person"),
         name: "Bo",
         zone: "Asia/Shanghai",
-        slots: [{ id: createId("slot"), start: "16:00", end: "20:00" }],
+        slots: [{ id: createId("slot"), date: todayISO(), start: "16:00", end: "20:00" }],
       },
     ],
   };
