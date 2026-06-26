@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>跨时区空闲时间统计</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <h1>跨时区空闲时间统计</h1>
+            <p>同一个房间链接里的修改会实时同步，自动换算并找出共同可用时段。</p>
+          </div>
+          <div class="top-actions">
+            <span id="sync-status" class="sync-status">未连接</span>
+            <button id="copy-link" class="ghost-button" type="button">复制房间链接</button>
+            <button id="add-person" class="primary-button" type="button">+ 添加成员</button>
+          </div>
+        </header>
+
+        <section class="controls" aria-label="统计设置">
+          <label>
+            统计日期
+            <input id="meeting-date" type="date" />
+          </label>
+          <label>
+            结果显示时区
+            <select id="display-zone"></select>
+          </label>
+          <label>
+            最短共同时间
+            <select id="minimum-duration">
+              <option value="15">15 分钟</option>
+              <option value="30" selected>30 分钟</option>
+              <option value="45">45 分钟</option>
+              <option value="60">1 小时</option>
+              <option value="90">1.5 小时</option>
+              <option value="120">2 小时</option>
+            </select>
+          </label>
+        </section>
+
+        <section id="people-list" class="people-list" aria-label="成员空闲时间"></section>
+      </section>
+
+      <aside class="results" aria-label="统计结果">
+        <div class="results-header">
+          <h2>共同空闲时间</h2>
+          <span id="coverage-count">0 人</span>
+        </div>
+        <div id="common-slots" class="slot-results"></div>
+
+        <div class="divider"></div>
+
+        <div class="results-header compact">
+          <h2>每个人的时间换算</h2>
+        </div>
+        <div id="converted-slots" class="converted-list"></div>
+      </aside>
+    </main>
+
+    <template id="person-template">
+      <article class="person-card">
+        <div class="person-head">
+          <label>
+            姓名
+            <input class="person-name" type="text" placeholder="例如：Ava" />
+          </label>
+          <label>
+            所在时区
+            <select class="person-zone"></select>
+          </label>
+          <button class="ghost-button remove-person" type="button" aria-label="删除成员">删除</button>
+        </div>
+        <div class="slots"></div>
+        <button class="text-button add-slot" type="button">+ 添加空闲时间段</button>
+      </article>
+    </template>
+
+    <template id="slot-template">
+      <div class="slot-row">
+        <label>
+          开始
+          <input class="slot-start" type="time" step="900" />
+        </label>
+        <label>
+          结束
+          <input class="slot-end" type="time" step="900" />
+        </label>
+        <button class="icon-button remove-slot" type="button" aria-label="删除时间段">×</button>
+      </div>
+    </template>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
